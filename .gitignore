@@ -1,0 +1,30 @@
+# Python environment
+.venv/
+.venv-quantum/
+venv/
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# Environment and secrets
+.env
+.env.*
+
+# Cache and logs
+.pytest_cache/
+*.log
+
+# Generated model and large files
+*.pkl
+*.joblib
+*.h5
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,11 @@
+circuit_id,seed,circuit_type,n_qubits,total_gates,single_qubit_gates,two_qubit_gates,h_count,rx_count,ry_count,rz_count,cx_count,cp_count,circuit_depth,circuit_size
+0,42,random,6,63,42,21,16,10,8,8,21,0,23,63
+1,43,rotation,6,162,162,0,0,54,54,54,0,0,27,162
+2,44,entanglement,6,33,18,15,0,0,18,0,15,0,12,33
+3,45,qft_like,6,27,12,15,6,0,6,0,0,15,12,27
+4,46,rotation,6,198,198,0,0,66,66,66,0,0,33,198
+5,47,random,6,63,42,21,10,13,11,8,21,0,21,63
+6,48,random,6,45,30,15,8,8,9,5,15,0,15,45
+7,49,random,6,45,30,15,4,5,7,14,15,0,14,45
+8,50,entanglement,6,66,36,30,0,0,36,0,30,0,21,66
+9,51,ghz,6,12,7,5,1,0,0,6,5,0,7,12
