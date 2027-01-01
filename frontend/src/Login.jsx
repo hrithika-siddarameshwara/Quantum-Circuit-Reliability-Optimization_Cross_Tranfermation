@@ -10,6 +10,9 @@ export default function Login({ onLogin }) {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [mode, setMode] = useState("login"); // login | register | reset-password
+  const [recoveryCode, setRecoveryCode] = useState("");
+  const [newAccount, setNewAccount] = useState(null);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -17,12 +20,12 @@ export default function Login({ onLogin }) {
     setLoading(true);
 
     try {
-      const response = await fetch(`${API_URL}/login`, {
+      const response = await fetch(`${API_URL}/${mode}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username, password, recovery_code: recoveryCode }),
       });
 
       const data = await response.json();
@@ -31,7 +34,11 @@ export default function Login({ onLogin }) {
         throw new Error(data.detail || data.message || "Invalid login credentials.");
       }
 
-      onLogin(data.username || username);
+      if (data.recovery_code) {
+        setNewAccount(data);
+      } else {
+        onLogin(data.username, data.token);
+      }
     } catch (err) {
       setError(
         err.message || "Unable to connect. Please check that the backend is running."
@@ -76,11 +83,40 @@ export default function Login({ onLogin }) {
         </div>
 
         <div className="login-heading">
-          <h1>Welcome back</h1>
-          <p>Sign in to access your Quantum Circuit Optimizer.</p>
+          <h1>{{ login: "Welcome back", register: "Create account", "reset-password": "Reset password" }[mode]}</h1>
+          <p>Access your Quantum Circuit Optimizer.</p>
         </div>
 
+        {newAccount ? (
+          <div className="login-form">
+            <p>Save this recovery code now. It is shown only once and is the only way to reset your password.</p>
+            <p><code>{newAccount.recovery_code}</code></p>
+            <button
+              className="login-submit"
+              type="button"
+              onClick={() => onLogin(newAccount.username, newAccount.token)}
+            >
+              I saved it
+            </button>
+          </div>
+        ) : (
+        <>
         <form className="login-form" onSubmit={handleSubmit}>
+          {mode === "reset-password" && (
+            <div className="login-field">
+              <label htmlFor="recovery">Recovery code</label>
+              <input
+                id="recovery"
+                type="text"
+                autoComplete="off"
+                placeholder="Enter your recovery code"
+                value={recoveryCode}
+                onChange={(event) => setRecoveryCode(event.target.value)}
+                required
+              />
+            </div>
+          )}
+
           <div className="login-field">
             <label htmlFor="username">Username</label>
             <input
@@ -95,12 +131,13 @@ export default function Login({ onLogin }) {
           </div>
 
           <div className="login-field">
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password">{mode === "reset-password" ? "New password" : "Password"}</label>
             <div className="password-wrapper">
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
-                autoComplete="current-password"
+                autoComplete={mode === "login" ? "current-password" : "new-password"}
+                minLength={mode === "login" ? undefined : 8}
                 placeholder="Enter your password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
@@ -125,10 +162,51 @@ export default function Login({ onLogin }) {
           )}
 
           <button className="login-submit" type="submit" disabled={loading}>
-            {loading ? "Signing in..." : "Sign In"}
+            {loading ? "Please wait..." : { login: "Sign In", register: "Sign Up", "reset-password": "Reset Password" }[mode]}
             {!loading && <span aria-hidden="true">→</span>}
           </button>
         </form>
+
+        {mode === "login" ? (
+        <>
+          <button
+            type="button"
+            className="auth-switch"
+            disabled={loading}
+            onClick={() => {
+              setMode("register");
+              setError("");
+            }}
+          >
+            New here? Create an account
+          </button>
+          <button
+            type="button"
+            className="auth-switch"
+            disabled={loading}
+            onClick={() => {
+              setMode("reset-password");
+              setError("");
+            }}
+          >
+            Forgot password?
+          </button>
+        </>
+        ) : (
+          <button
+            type="button"
+            className="auth-switch"
+            disabled={loading}
+            onClick={() => {
+              setMode("login");
+              setError("");
+            }}
+          >
+            Back to sign in
+          </button>
+        )}
+        </>
+        )}
 
         <div className="login-divider">
           <span />
