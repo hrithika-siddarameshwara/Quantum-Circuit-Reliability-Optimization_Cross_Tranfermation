@@ -2,6 +2,8 @@
 import { useState } from "react";
 import "./Login.css";
 
+const API_URL = import.meta.env.DEV ? "http://127.0.0.1:8000" : "/api";
+
 export default function Login({ onLogin }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -15,7 +17,7 @@ export default function Login({ onLogin }) {
     setLoading(true);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/login", {
+      const response = await fetch(`${API_URL}/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
