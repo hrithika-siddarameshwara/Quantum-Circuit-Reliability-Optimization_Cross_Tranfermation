@@ -28,3 +28,6 @@ __pycache__/
 # OS
 .DS_Store
 Thumbs.db
+
+# Needed by the Vercel API
+!models/optimization_selector_model.joblib
