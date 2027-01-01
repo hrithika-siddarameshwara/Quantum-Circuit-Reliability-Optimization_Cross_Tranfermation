@@ -236,7 +236,10 @@ The Vite development server normally runs at:
 |---|---|---|
 | GET | `/` | API welcome endpoint |
 | GET | `/health` | Service health and model status |
-| POST | `/login` | Prototype login endpoint |
+| POST | `/register` | Create an account and start a session |
+| POST | `/login` | Sign in and start a session |
+| POST | `/logout` | End the session |
+| POST | `/reset-password` | Reset a password with a recovery code |
 | POST | `/predict` | Predicts errors for optimization levels |
 
 The prediction endpoint accepts circuit characteristics and an environment label, evaluates the four optimization levels, and returns the predicted errors and recommendation.
