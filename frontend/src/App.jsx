@@ -2,6 +2,8 @@ import { useState } from "react";
 import Login from "./Login";
 import "./App.css";
 
+const API_URL = import.meta.env.DEV ? "http://127.0.0.1:8000" : "/api";
+
 function App() {
   // ============================================================
   // LOGIN STATE
@@ -109,7 +111,7 @@ function App() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/predict",
+        `${API_URL}/predict`,
         {
           method: "POST",
           headers: {
