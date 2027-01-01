@@ -10,7 +10,7 @@ function App() {
   // ============================================================
 
   const [loggedIn, setLoggedIn] = useState(
-    sessionStorage.getItem("quantum_logged_in") === "true"
+    Boolean(sessionStorage.getItem("quantum_token"))
   );
 
   const [username, setUsername] = useState(
@@ -41,27 +41,30 @@ function App() {
   // PREDICTION HISTORY
   // ============================================================
 
-  const [predictionHistory, setPredictionHistory] = useState(() => {
+  const historyKey = (user) => `quantum_prediction_history:${user}`;
+
+  const loadHistory = (user) => {
     try {
-      return (
-        JSON.parse(
-          localStorage.getItem("quantum_prediction_history")
-        ) || []
-      );
+      return JSON.parse(localStorage.getItem(historyKey(user))) || [];
     } catch {
       return [];
     }
-  });
+  };
+
+  const [predictionHistory, setPredictionHistory] = useState(() =>
+    loadHistory(username)
+  );
 
   // ============================================================
   // LOGIN
   // ============================================================
 
-  const handleLogin = (user) => {
+  const handleLogin = (user, token) => {
     setUsername(user);
+    setPredictionHistory(loadHistory(user));
     setLoggedIn(true);
 
-    sessionStorage.setItem("quantum_logged_in", "true");
+    sessionStorage.setItem("quantum_token", token);
     sessionStorage.setItem("quantum_username", user);
   };
 
@@ -70,7 +73,14 @@ function App() {
   // ============================================================
 
   const handleLogout = () => {
-    sessionStorage.removeItem("quantum_logged_in");
+    fetch(`${API_URL}/logout`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${sessionStorage.getItem("quantum_token")}`,
+      },
+    }).catch(() => {});
+
+    sessionStorage.removeItem("quantum_token");
     sessionStorage.removeItem("quantum_username");
 
     setLoggedIn(false);
@@ -116,12 +126,23 @@ function App() {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-          },
+          Authorization: `Bearer ${sessionStorage.getItem("quantum_token")}`,
+        },
           body: JSON.stringify(formData),
         }
       );
 
       const data = await response.json();
+
+
+      if (response.status === 401) {
+
+        handleLogout();
+
+        return;
+
+      }
+
 
       if (!response.ok) {
         throw new Error(
@@ -153,7 +174,7 @@ function App() {
         ].slice(0, 20);
 
         localStorage.setItem(
-          "quantum_prediction_history",
+          historyKey(username),
           JSON.stringify(updated)
         );
 
@@ -192,7 +213,7 @@ function App() {
 
   const clearHistory = () => {
     localStorage.removeItem(
-      "quantum_prediction_history"
+      historyKey(username)
     );
 
     setPredictionHistory([]);
