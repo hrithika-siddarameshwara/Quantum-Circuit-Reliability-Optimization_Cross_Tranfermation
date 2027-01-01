@@ -1,10 +1,13 @@
+import os
 from pathlib import Path
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+
+from backend.auth import end_session, login_user, register_user, require_user, reset_password
 
 
 # ============================================================
@@ -71,6 +74,17 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class ResetRequest(LoginRequest):
+    recovery_code: str
+
+
+def client_ip(request: Request):
+    # Only trust the forwarded header on Vercel, which sets it itself.
+    if os.getenv("VERCEL"):
+        return request.headers.get("x-forwarded-for", "").split(",")[0]
+    return request.client.host if request.client else ""
+
+
 # ============================================================
 # ENVIRONMENT INFORMATION
 # ============================================================
@@ -121,31 +135,34 @@ def health():
 # LOGIN ENDPOINT
 # ============================================================
 
+@app.post("/register")
+def register(request: LoginRequest):
+    return register_user(request.username, request.password)
+
+
 @app.post("/login")
-def login(request: LoginRequest):
+def login(request: LoginRequest, http: Request):
+    return login_user(request.username, request.password, client_ip(http))
 
-    # Demo credentials for project prototype
-    if (
-        request.username == "hrithika"
-        and request.password == "quantum123"
-    ):
-        return {
-            "success": True,
-            "message": "Login successful",
-            "username": request.username
-        }
 
-    raise HTTPException(
-        status_code=401,
-        detail="Invalid username or password."
+@app.post("/reset-password")
+def reset(request: ResetRequest, http: Request):
+    return reset_password(
+        request.username, request.recovery_code, request.password, client_ip(http)
     )
+
+
+@app.post("/logout")
+def logout(authorization: str | None = Header(None)):
+    end_session(authorization)
+    return {"success": True}
 
 
 # ============================================================
 # PREDICTION ENDPOINT
 # ============================================================
 
-@app.post("/predict")
+@app.post("/predict", dependencies=[Depends(require_user)])
 def predict(request: PredictionRequest):
 
     # Check whether the ML model was loaded
