@@ -193,7 +193,10 @@ sequenceDiagram
 |---|---|---|
 | GET | `/` | API welcome response |
 | GET | `/health` | Check service and model status |
-| POST | `/login` | Prototype login operation |
+| POST | `/register` | Create an account and start a session |
+| POST | `/login` | Sign in and start a session |
+| POST | `/logout` | End the session |
+| POST | `/reset-password` | Reset a password with a recovery code |
 | POST | `/predict` | Predict optimization-level errors |
 
 The frontend communicates with the backend using JSON over HTTP.
