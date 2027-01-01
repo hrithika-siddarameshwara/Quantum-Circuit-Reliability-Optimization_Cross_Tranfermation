@@ -363,3 +363,14 @@
     min-height: 680px;
   }
 }
+
+.auth-switch {
+  display: block;
+  margin: 16px auto 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
